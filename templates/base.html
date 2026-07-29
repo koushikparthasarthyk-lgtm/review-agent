@@ -1,0 +1,396 @@
+<!--
+base.html - the shared "shell" every page extends.
+
+Instead of copy-pasting the sidebar/header HTML into both the
+dashboard and history pages, this file holds everything they have
+in common. Each page then only needs to fill in its own content block.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --desk: #14181F;
+            --desk-panel: #1B2029;
+            --desk-line: #262B35;
+            --paper: #F1ECDD;
+            --ink: #1B2A4A;
+            --ink-soft: #5B6478;
+            --gold: #D9A441;
+            --approved: #2F6F5E;
+            --rejected: #B83227;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--desk);
+            font-family: 'IBM Plex Sans', sans-serif;
+            margin: 0;
+            color: var(--paper);
+        }
+
+        /* ---------- Sidebar ---------- */
+
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            width: 230px;
+            background: var(--desk-panel);
+            border-right: 1px solid var(--desk-line);
+            padding: 24px 18px;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease;
+            z-index: 100;
+        }
+
+        .sidebar.open { transform: translateX(0); }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .sidebar-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .pin-btn {
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            color: var(--paper);
+            opacity: 0.6;
+            padding: 4px;
+        }
+
+        .pin-btn:hover { opacity: 1; }
+
+        .nav-link {
+            display: block;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #A9AFBB;
+            text-decoration: none;
+            padding: 10px 10px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+        }
+
+        .nav-link:hover { background: var(--desk-line); color: var(--paper); }
+
+        .nav-link.active {
+            background: rgba(217, 164, 65, 0.12);
+            color: var(--gold);
+        }
+
+        .hamburger {
+            position: fixed;
+            top: 20px; left: 20px;
+            z-index: 101;
+            background: var(--desk-panel);
+            border: 1px solid var(--desk-line);
+            color: var(--paper);
+            width: 40px; height: 40px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 99;
+        }
+
+        .backdrop.visible { display: block; }
+
+        /* When pinned, the sidebar stays open and content shifts over
+           to make room - handled by adding "pinned" to <body>. */
+        body.pinned .page-wrap { margin-left: 230px; }
+        body.pinned .hamburger { display: none; }
+
+        .page-wrap {
+            margin-left: 0;
+            transition: margin-left 0.2s ease;
+        }
+
+        /* ---------- Shared page content styles ---------- */
+
+        .page {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 48px 20px 80px;
+        }
+
+        .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin: 0 0 4px;
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 44px;
+            letter-spacing: 0.03em;
+            margin: 0 0 6px;
+            color: var(--paper);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #A9AFBB;
+            margin: 0 0 20px;
+        }
+
+        .ruler {
+            height: 1px;
+            background: var(--desk-line);
+            border: none;
+            margin: 0;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin: 4px 0 20px;
+        }
+
+        .filter-link {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            color: #A9AFBB;
+            background: var(--desk-panel);
+            border: 1px solid var(--desk-line);
+            padding: 6px 12px;
+            border-radius: 3px;
+        }
+
+        .filter-link:hover:not(.active) {
+            border-color: var(--gold);
+            color: var(--paper);
+        }
+
+        .filter-link.active {
+            color: var(--desk);
+            background: var(--gold);
+            border-color: var(--gold);
+            font-weight: 500;
+        }
+
+        .stamp {
+            display: inline-block;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 15px;
+            letter-spacing: 0.1em;
+            padding: 3px 12px;
+            border-radius: 2px;
+            transform: rotate(-4deg);
+        }
+
+        .stamp.pending { border: 2px solid var(--ink-soft); color: var(--ink-soft); background: transparent; }
+        .stamp.approved { border: 2px solid var(--approved); color: var(--approved); background: rgba(47, 111, 94, 0.08); }
+        .stamp.rejected { border: 2px solid var(--rejected); color: var(--rejected); background: rgba(184, 50, 39, 0.08); }
+
+        /* ---------- Dashboard-specific (review cards) ---------- */
+
+        .review-card {
+            background: var(--paper);
+            border-radius: 4px;
+            padding: 20px 20px 18px;
+            margin: 24px 0;
+            position: relative;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        }
+
+        .star-badge {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--ink);
+            background: rgba(217, 164, 65, 0.08);
+        }
+
+        .priority-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--rejected);
+            color: #fff;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin-bottom: 12px;
+        }
+
+        .pulse-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #fff;
+            animation: pulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        .reviewer { font-weight: 600; color: var(--ink); font-size: 15px; padding-right: 56px; }
+
+        .review-text { color: var(--ink); font-size: 14.5px; line-height: 1.5; margin: 6px 0 16px; padding-right: 40px; }
+
+        .draft-static {
+            background: #E7E1CF;
+            border-left: 3px solid var(--gold);
+            border-radius: 0 3px 3px 0;
+            padding: 12px 14px;
+            color: var(--ink);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 14px;
+            color: var(--ink);
+            padding: 12px 14px;
+            border-radius: 3px;
+            border: 1px solid #D8CFB3;
+            background: #FBF9F2;
+            resize: vertical;
+            line-height: 1.6;
+            margin-top: 14px;
+        }
+
+        .actions { margin-top: 14px; display: flex; gap: 10px; }
+
+        button.approve-btn, button.reject-btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .approve-btn { background: var(--approved); color: #fff; }
+        .reject-btn { background: transparent; color: var(--rejected); border: 1.5px solid var(--rejected); }
+
+        footer {
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            color: #626A79;
+            margin-top: 40px;
+        }
+
+        /* ---------- History-specific ---------- */
+
+        .history-row { padding: 14px 0; border-bottom: 1px solid var(--desk-line); }
+        .history-row:last-child { border-bottom: none; }
+        .history-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .history-meta .stamp { font-size: 12px; padding: 2px 8px; }
+        .history-time { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #7A8090; }
+        .history-name { font-weight: 600; color: var(--paper); font-size: 14px; margin-bottom: 4px; }
+        .history-text { color: #B7BCC6; font-size: 13.5px; line-height: 1.5; margin: 0; }
+        .empty-state { color: #7A8090; font-size: 14px; padding: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+            <span class="sidebar-title">{{ business_name }}</span>
+            <button class="pin-btn" id="pinBtn">📍</button>
+        </div>
+        <nav>
+            <a href="/" class="nav-link {{ 'active' if active_page == 'dashboard' else '' }}">Dashboard</a>
+            <a href="/history" class="nav-link {{ 'active' if active_page == 'history' else '' }}">History</a>
+        </nav>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <button class="hamburger" id="hamburgerBtn">☰</button>
+
+    <div class="page-wrap" id="pageWrap">
+        <div class="page">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const hamburger = document.getElementById('hamburgerBtn');
+        const pinBtn = document.getElementById('pinBtn');
+        const backdrop = document.getElementById('backdrop');
+
+        // Whether the sidebar is pinned is remembered in the browser
+        // itself (localStorage), so it stays consistent as you move
+        // between the Dashboard and History pages.
+        function isPinned() {
+            return localStorage.getItem('sidebarPinned') === 'true';
+        }
+
+        function applyState() {
+            const pinned = isPinned();
+            document.body.classList.toggle('pinned', pinned);
+            pinBtn.textContent = pinned ? '📌' : '📍';
+            pinBtn.title = pinned ? 'Unpin sidebar' : 'Pin sidebar open';
+            if (pinned) {
+                sidebar.classList.add('open');
+                backdrop.classList.remove('visible');
+            }
+        }
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('visible', sidebar.classList.contains('open'));
+        });
+
+        backdrop.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('visible');
+        });
+
+        pinBtn.addEventListener('click', () => {
+            localStorage.setItem('sidebarPinned', (!isPinned()).toString());
+            applyState();
+        });
+
+        applyState();
+    </script>
+</body>
+</html>

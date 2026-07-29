@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+.env
+review_agent.db
+notes/

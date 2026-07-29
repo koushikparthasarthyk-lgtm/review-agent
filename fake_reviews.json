@@ -1,0 +1,32 @@
+[
+  {
+    "id": "review_001",
+    "reviewer_name": "Priya S.",
+    "star_rating": 5,
+    "review_text": "Amazing experience! The staff was so friendly and my haircut came out perfect. Shiv did an incredible job. Will definitely be back!"
+  },
+  {
+    "id": "review_002",
+    "reviewer_name": "Mark T.",
+    "star_rating": 3,
+    "review_text": "Food was decent but service was slow. Waited almost 20 minutes for someone to take our order even though the place was half empty."
+  },
+  {
+    "id": "review_003",
+    "reviewer_name": "Amrit K.",
+    "star_rating": 1,
+    "review_text": "Terrible experience. They charged me for a service I never agreed to and when I called to complain the manager was rude to me. Considering disputing the charge with my credit card company."
+  },
+  {
+    "id": "review_004",
+    "reviewer_name": "Denise W.",
+    "star_rating": 5,
+    "review_text": "Best dentist office in Brampton. Dr. Rampal explained everything clearly and the front desk staff were so welcoming."
+  },
+  {
+    "id": "review_005",
+    "reviewer_name": "Jason L.",
+    "star_rating": 2,
+    "review_text": "Booked an appointment for 2pm and they didn't see me until almost 3. No apology, no explanation. Won't be coming back."
+  }
+]

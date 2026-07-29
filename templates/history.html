@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header>
+    <p class="eyebrow">{{ business_name }}</p>
+    <h1>History</h1>
+    <p class="subtitle">Every decision made on a review, in order.</p>
+</header>
+<hr class="ruler">
+
+{% if entries %}
+    {% for entry in entries %}
+    <div class="history-row">
+        <div class="history-meta">
+            <span class="stamp {{ entry.action }}">{{ entry.action|capitalize }}</span>
+            <span class="history-time">{{ entry.timestamp }}</span>
+        </div>
+        <div class="history-name">{{ entry.reviewer_name }}</div>
+        <p class="history-text">{{ entry.draft_text }}</p>
+    </div>
+    {% endfor %}
+{% else %}
+    <p class="empty-state">No actions taken yet. Approve or reject a review on the Dashboard to see it show up here.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "business_name": "Test Barbershop",
+  "business_type": "barbershop",
+  "tone": "warm, casual, grateful, uses first names",
+  "staff_names": ["Shiv", "Harman", "Sahil"],
+  "signoff": "- The Test Barbershop Team",
+  "phrases_to_avoid": ["we apologize for any inconvenience", "your feedback is valuable to us"],
+  "escalation_keywords": [
+    "refund",
+    "dispute",
+    "lawyer",
+    "legal",
+    "sue",
+    "charge",
+    "fraud",
+    "injury",
+    "hurt",
+    "allergic reaction",
+    "discriminat"
+  ]
+}

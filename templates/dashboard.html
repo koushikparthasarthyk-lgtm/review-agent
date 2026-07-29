@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header>
+    <p class="eyebrow">{{ business_name }}</p>
+    <h1>Review Desk</h1>
+    <p class="subtitle">Drafts waiting on your signature.</p>
+</header>
+
+<div class="filter-bar">
+    <a href="/" class="filter-link {{ 'active' if current_filter == 'all' else '' }}">All ({{ total_count }})</a>
+    <a href="/?filter=escalated" class="filter-link {{ 'active' if current_filter == 'escalated' else '' }}">Escalated only ({{ escalated_count }})</a>
+    <a href="/?filter=approved" class="filter-link {{ 'active' if current_filter == 'approved' else '' }}">Approved ({{ approved_count }})</a>
+    <a href="/?filter=rejected" class="filter-link {{ 'active' if current_filter == 'rejected' else '' }}">Rejected ({{ rejected_count }})</a>
+</div>
+
+<hr class="ruler">
+
+{% if not reviews %}
+    {% if current_filter == 'escalated' %}
+    <p class="empty-state">No escalated reviews right now.</p>
+    {% elif current_filter == 'approved' %}
+    <p class="empty-state">Nothing approved yet.</p>
+    {% elif current_filter == 'rejected' %}
+    <p class="empty-state">Nothing rejected right now.</p>
+    {% else %}
+    <p class="empty-state">No reviews yet.</p>
+    {% endif %}
+{% endif %}
+
+{% for review in reviews %}
+<div class="review-card">
+    <div class="star-badge">{{ review.star_rating }}&nbsp;★</div>
+
+    {% if review.escalated %}
+    <div class="priority-tag">
+        <span class="pulse-dot"></span>
+        Call first
+    </div>
+    {% endif %}
+
+    <div class="reviewer">{{ review.reviewer_name }}</div>
+    <p class="review-text">{{ review.review_text }}</p>
+
+    {% if review.status == 'pending' %}
+    <span class="stamp pending">Pending</span>
+    <div class="draft-static">{{ review.draft_reply }}</div>
+    <form method="POST" action="/update">
+        <input type="hidden" name="review_id" value="{{ review.id }}">
+        <input type="hidden" name="draft_reply" value="{{ review.draft_reply }}">
+        <div class="actions">
+            <button type="submit" name="action" value="approved" class="approve-btn">Approve</button>
+            <button type="submit" name="action" value="rejected" class="reject-btn">Reject</button>
+        </div>
+    </form>
+
+    {% elif review.status == 'rejected' %}
+    <span class="stamp rejected">Rejected</span>
+    <form method="POST" action="/update">
+        <input type="hidden" name="review_id" value="{{ review.id }}">
+        <textarea name="draft_reply" rows="3"
+            onblur="autoSave('{{ review.id }}', this.value)">{{ review.draft_reply }}</textarea>
+        <div class="actions">
+            <button type="submit" name="action" value="approved" class="approve-btn">Approve</button>
+        </div>
+    </form>
+
+    {% else %}
+    <span class="stamp approved">Approved</span>
+    <div class="draft-static">{{ review.draft_reply }}</div>
+    {% endif %}
+</div>
+{% endfor %}
+
+<footer>Edits save automatically as you type</footer>
+
+<script>
+    function autoSave(reviewId, draftText) {
+        fetch('/save-draft', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ review_id: reviewId, draft_reply: draftText })
+        });
+    }
+</script>
+{% endblock %}
